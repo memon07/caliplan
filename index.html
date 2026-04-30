@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calisthenics Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f0f;
+  --surface: #1a1a1a;
+  --surface2: #222;
+  --border: #2e2e2e;
+  --text: #f0ede8;
+  --muted: #6b6b6b;
+  --subtle: #3a3a3a;
+  --push: #ff5c1a;
+  --pull: #3b82f6;
+  --legs: #22c55e;
+  --rest: #71717a;
+  --f: #22c55e; --f-bg: rgba(34,197,94,.12);
+  --b: #3b82f6; --b-bg: rgba(59,130,246,.12);
+  --i: #f59e0b; --i-bg: rgba(245,158,11,.12);
+  --a: #ef4444; --a-bg: rgba(239,68,68,.12);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; min-height: 100vh; }
+
+/* TOPBAR */
+.topbar {
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 54px;
+  position: sticky; top: 0;
+  background: rgba(15,15,15,.96);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+.topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: .95rem; letter-spacing: .02em; }
+.topbar-logo span { color: var(--push); }
+.week-pills { display: flex; gap: 5px; }
+.week-pill {
+  padding: 4px 11px; border-radius: 100px;
+  border: 1px solid var(--border); background: none;
+  color: var(--muted); font-family: 'Inter', sans-serif;
+  font-size: 11.5px; font-weight: 500; cursor: pointer; transition: all .15s;
+}
+.week-pill:hover { border-color: #555; color: var(--text); }
+.week-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+/* LAYOUT */
+.layout { display: grid; grid-template-columns: 210px 1fr; min-height: calc(100vh - 54px); }
+@media (max-width: 680px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); padding: 1rem; }
+  .day-list { flex-direction: row; flex-wrap: wrap; }
+  .day-item { flex: 1; min-width: 70px; justify-content: center; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px; }
+  .day-item .day-type-label { display: none; }
+}
+
+/* SIDEBAR */
+.sidebar {
+  border-right: 1px solid var(--border);
+  padding: 1.25rem .875rem;
+  position: sticky; top: 54px;
+  height: calc(100vh - 54px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar { display: none; }
+.sidebar-label {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted);
+  padding: 0 8px; margin-bottom: 6px;
+}
+.day-list { display: flex; flex-direction: column; gap: 2px; }
+.day-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 10px; border-radius: 7px; cursor: pointer;
+  transition: background .12s; border: 1px solid transparent;
+  position: relative;
+}
+.day-item:hover { background: var(--surface); }
+.day-item.active { background: var(--surface2); border-color: var(--border); }
+.day-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.day-label { font-weight: 600; font-size: 13px; }
+.day-type-label { font-size: 11px; color: var(--muted); margin-left: auto; }
+.today-badge {
+  background: #f59e0b; color: #000;
+  font-size: 8.5px; font-weight: 700; padding: 1px 5px;
+  border-radius: 100px; letter-spacing: .04em;
+  margin-left: 4px;
+}
+.sidebar-divider { height: 1px; background: var(--border); margin: 1rem 0; }
+.week-note-box {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px;
+  font-size: 12px; color: var(--muted); line-height: 1.5;
+}
+.week-note-box strong {
+  display: block; font-size: 9.5px; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--subtle); margin-bottom: 4px;
+}
+.legend-block { margin-top: 1.25rem; }
+.legend-row { display: flex; align-items: center; gap: 8px; padding: 3px 8px; }
+.legend-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.legend-text { font-size: 11px; color: var(--muted); }
+
+/* MAIN */
+.main { padding: 1.75rem 2rem; }
+@media (max-width: 680px) { .main { padding: 1.25rem 1rem; } }
+
+/* Day header */
+.day-header {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 1.5rem; padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.day-title { font-family: 'Syne', sans-serif; font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.type-chip {
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .1em; padding: 4px 12px; border-radius: 100px; border: 1px solid;
+}
+
+/* Section label */
+.sec-label {
+  font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .13em; color: var(--muted);
+  margin-bottom: 10px; display: flex; align-items: center; gap: 10px;
+}
+.sec-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.sec-sub { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--subtle); margin-left: 4px; }
+
+/* Goal banner */
+.goal-banner {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 3px solid currentColor;
+  border-radius: 8px; padding: 12px 16px; margin-bottom: 1.75rem;
+}
+.goal-icon { font-size: 1.3rem; flex-shrink: 0; }
+.goal-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.goal-val { font-size: 13.5px; font-weight: 600; color: var(--text); margin-top: 1px; }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1.75rem; }
+.chip {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 11px;
+  font-size: 12px; color: #a8a29e;
+}
+
+/* Exercise table */
+.ex-section { margin-bottom: 1.75rem; overflow-x: auto; }
+.ex-table { width: 100%; border-collapse: collapse; min-width: 480px; }
+.ex-table thead th {
+  text-align: left; font-size: 9.5px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--muted); padding: 0 10px 9px;
+  border-bottom: 1px solid var(--border);
+}
+.ex-table thead th:last-child { text-align: right; }
+.ex-row { border-bottom: 1px solid var(--border); transition: background .1s; }
+.ex-row:last-child { border-bottom: none; }
+.ex-row:hover { background: var(--surface); }
+.ex-row td { padding: 12px 10px; vertical-align: middle; }
+.ex-num { color: var(--subtle); font-size: 12px; font-weight: 700; width: 32px; font-variant-numeric: tabular-nums; }
+.ex-name { font-weight: 600; font-size: 13.5px; }
+.ex-sets { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ex-detail { font-size: 12px; color: #a8a29e; }
+
+/* Tags */
+.tag {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  padding: 3px 9px; border-radius: 5px; letter-spacing: .05em;
+  white-space: nowrap; text-transform: uppercase;
+}
+.tag-f { background: var(--f-bg); color: var(--f); }
+.tag-b { background: var(--b-bg); color: var(--b); }
+.tag-i { background: var(--i-bg); color: var(--i); }
+.tag-a { background: var(--a-bg); color: var(--a); }
+
+/* Panels */
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.75rem; }
+@media (max-width: 560px) { .panels { grid-template-columns: 1fr; } }
+.panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px;
+}
+.panel-title {
+  font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .12em; color: var(--muted); margin-bottom: 10px;
+}
+.skill-name { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.5; }
+.skill-note { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+.prog-row {
+  padding: 6px 0; border-bottom: 1px solid var(--border);
+  font-size: 12.5px; color: #a8a29e; display: flex; gap: 8px;
+}
+.prog-row:last-child { border-bottom: none; padding-bottom: 0; }
+.prog-key { font-weight: 600; color: #d4cdc5; flex-shrink: 0; }
+
+/* Rest */
+.rest-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 55vh; text-align: center; gap: 10px;
+}
+.rest-glyph { font-size: 3.5rem; margin-bottom: .5rem; }
+.rest-title { font-family: 'Syne', sans-serif; font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; }
+.rest-desc { color: var(--muted); font-size: 13px; max-width: 280px; line-height: 1.6; margin: .25rem 0 .75rem; }
+.rest-tips { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
+.rest-tip {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 14px; font-size: 12px; color: #a8a29e;
+}
+
+@keyframes slideUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+.animate { animation: slideUp .22s ease both; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-logo">CALI<span>.</span>PLAN</div>
+  <div class="week-pills" id="weekPills"></div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-label">Schedule</div>
+    <div class="day-list" id="dayList"></div>
+    <div class="sidebar-divider"></div>
+    <div class="week-note-box">
+      <strong>Week Focus</strong>
+      <span id="weekNoteText"></span>
+    </div>
+    <div class="legend-block">
+      <div class="sidebar-label" style="margin-top:1rem">Difficulty</div>
+      <div class="legend-row"><div class="legend-dot" style="background:var(--f)"></div><span class="legend-text">Foundation</span></div>
+      <div class="legend-row"><div class="legend-dot" style="background:var(--b)"></div><span class="legend-text">Beginner</span></div>
+      <div class="legend-row"><div class="legend-dot" style="background:var(--i)"></div><span class="legend-text">Intermediate</span></div>
+      <div class="legend-row"><div class="legend-dot" style="background:var(--a)"></div><span class="legend-text">Advanced</span></div>
+    </div>
+  </aside>
+
+  <main class="main" id="mainContent"></main>
+</div>
+
+<script>
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const DIFF_ORDER = { f:0, b:1, i:2, a:3 };
+const DIFF_META = {
+  f:{ label:"Foundation", cls:"tag-f" },
+  b:{ label:"Beginner",   cls:"tag-b" },
+  i:{ label:"Intermediate",cls:"tag-i" },
+  a:{ label:"Advanced",   cls:"tag-a" },
+};
+const TYPE_COL  = { push:"var(--push)", pull:"var(--pull)", legs:"var(--legs)", rest:"var(--rest)" };
+const TYPE_LABEL= { push:"Push Day", pull:"Pull Day", legs:"Legs Day", rest:"Rest" };
+
+const weeks = [
+  { label:"Wk 1–2", note:"Learn form. Use easiest variation. Don't rush reps." },
+  { label:"Wk 3–4", note:"Add 1–2 reps per set. Move to next variation when goal is met." },
+  { label:"Wk 5–6", note:"Introduce harder variations. Extend skill holds by 5s." },
+  { label:"Wk 7–8", note:"Chase progression goals. Test your milestone targets." },
+];
+
+const plan = {
+  Mon: { type:"rest" },
+  Thu: { type:"rest" },
+  Tue: {
+    type:"push",
+    warmup:["Shoulder rotations 30s","Elbow rotations 30s","Wrist circles 30s","Wrist push-ups 30s","Scapular push-ups 2×10","Pike to plank 30s","High knees 60s"],
+    cooldown:["Chest doorway stretch 45s","Child's pose 60s","Cobra pose 60s","Wrist reverse stretch 30s"],
+    exercises:[
+      { n:"Scapular push-ups",          s:"2×10",  d:"Protract/retract, no elbow bend",              diff:"f" },
+      { n:"Wall → Incline push-ups",    s:"3×15",  d:"Start wall; move to incline when 20+ is easy", diff:"f" },
+      { n:"Incline pike push-ups",      s:"3×8",   d:"Hands elevated, targets delts",                diff:"b" },
+      { n:"Diamond push-ups",           s:"3×8",   d:"Elbows tight, tricep focus",                   diff:"i" },
+      { n:"Dips (bent → straight leg)", s:"3×8",   d:"Bent leg first, progress when form is solid",  diff:"a" },
+      { n:"Planche lean",               s:"3×10s", d:"Lean forward on straight arms, full body tension", diff:"a" },
+      { n:"Wall handstand hold",        s:"3×15s", d:"Chest to wall, work up to 30s",                diff:"a" },
+    ],
+    skill:"Planche Lean → Frog Stand → Wall Handstand",
+    prog:[["Push-ups","Wall → Incline → Standard → Decline → Pike PU → HSPU"],["Dips","Bent leg → Straight leg → Full → Weighted"]],
+    goal:"Standard push-ups 20+ · Dips 12+"
+  },
+  Wed: {
+    type:"pull",
+    warmup:["Wrist clocks 30s","Shoulder rotation 30s","Cat and cow 45s","Bird dog 45s","Scapular pull-ups 2×8","Dead hang 30s"],
+    cooldown:["Superman hold 45s","Reverse snow angels 45s","Lat doorway stretch 30s","Wrist reverse rocks 30s"],
+    exercises:[
+      { n:"Dead hang",                       s:"2×30s", d:"Build grip, decompress spine",         diff:"f" },
+      { n:"Scapular pull-ups",               s:"3×8",   d:"Depress scaps, no arm bend",           diff:"f" },
+      { n:"Inverted rows (bent → straight)", s:"3×10",  d:"Chest to bar, full retraction at top", diff:"b" },
+      { n:"Bodyweight curls",                s:"3×8",   d:"Bar or rings, false grip",             diff:"i" },
+      { n:"Pull-up negatives",               s:"3×5",   d:"5s slow descent, jump to top",         diff:"i" },
+      { n:"Pull-ups / Chin-ups",             s:"3×5",   d:"Full ROM, dead hang start each rep",   diff:"a" },
+      { n:"L-sit / Tuck L-sit",             s:"3×10s", d:"Parallettes or floor, extend legs over time", diff:"a" },
+    ],
+    skill:"Dead hang → Scapular PU → L-sit → Front Lever Tuck",
+    prog:[["Rows","Bent leg → Straight → Feet elevated → Weighted"],["Pull-ups","Jackknife → Negative → Standard → Archer → Muscle-up"]],
+    goal:"Pull-ups 8+ · Straight leg rows 15"
+  },
+  Fri: {
+    type:"legs",
+    warmup:["Heel to toe walks 30s","Cossack squats 30s","Folded squat hold 30s","Archer squat 30s","High knees 60s","Jump rope 60s"],
+    cooldown:["Horse stance 60s","Pigeon pose 60s each","Squat to pike stretch 60s","Calf stretch 30s each"],
+    exercises:[
+      { n:"Squats",                    s:"3×15",      d:"Full depth, knees track toes",                diff:"f" },
+      { n:"BW RDL → Single leg RDL",   s:"3×12",      d:"Hip hinge, feel hamstring load",             diff:"b" },
+      { n:"Reverse lunges",            s:"3×10 each", d:"Control descent, drive through heel",        diff:"b" },
+      { n:"Step-ups",                  s:"3×10 each", d:"Full hip extension at top",                  diff:"b" },
+      { n:"Calf raises",               s:"3×15",      d:"Single leg when easy",                       diff:"b" },
+      { n:"Bulgarian split squat",     s:"3×8 each",  d:"Rear foot elevated, front foot forward",     diff:"i" },
+      { n:"Compact leg raises",        s:"3×10",      d:"Hang on bar, knees to chest → straight legs",diff:"i" },
+      { n:"Jump rope / Vertical jumps",s:"3×30s",     d:"Explosive power",                            diff:"i" },
+      { n:"Negative pistol squats",    s:"3×5 each",  d:"5s slow descent, stand with two legs",       diff:"a" },
+    ],
+    skill:"Pistol squat progression · Vertical jump",
+    prog:[["Squats","Box → Standard → Jump squat → Pistol"],["RDL","Two-leg → Staggered → Single leg"]],
+    goal:"Pistol squat 5 each leg · BSS 12+"
+  },
+  Sat: {
+    type:"push",
+    warmup:["Wrist rocks 30s each direction","False grip fist 30s","Around the worlds 30s","Scapular push-ups 2×10","Plank walks 30s","Skipping 60s"],
+    cooldown:["Chest doorway stretch 45s","Tricep stretch 30s each","Child's pose 60s","Wrist reverse push-ups 30s"],
+    exercises:[
+      { n:"Side planks",            s:"2×30s each", d:"Hips up, progress to leg raise",         diff:"b" },
+      { n:"Standard push-ups",      s:"4×12",       d:"Full ROM, straight body",                diff:"i" },
+      { n:"Pike push-ups",          s:"3×8",        d:"Hips high, elbows back — shoulder press",diff:"i" },
+      { n:"Hollow body hold",       s:"3×30s",      d:"Arms overhead, lower back flat to floor",diff:"i" },
+      { n:"Decline push-ups",       s:"3×8",        d:"Feet elevated, shifts load upper chest", diff:"a" },
+      { n:"Dips",                   s:"3×10",       d:"Slight forward lean for chest",          diff:"a" },
+      { n:"Pseudo planche push-up", s:"3×5",        d:"Lean forward, fingers point back at 45°",diff:"a" },
+    ],
+    skill:"Pseudo planche PU · Decline push-ups · HSPU progression",
+    prog:[["Push-ups","Standard → Decline → Pseudo planche → Archer → One-arm"],["Handstand","Wall hold → Free → HSPU negatives → HSPU"]],
+    goal:"Standard push-ups 20+ · Pike push-ups 10+"
+  },
+  Sun: {
+    type:"pull",
+    warmup:["Banded shoulder passes 30s","Shoulder rotation mobilization 30s","Cat and cow 45s","Cobra push-ups 10","Dead hang 30s","Scapular pull-ups 2×8"],
+    cooldown:["Cobra pose 60s","Reverse planks 10","Superman hold 45s","Prayer squat 60s"],
+    exercises:[
+      { n:"Bodyweight rows",     s:"3×10",    d:"Chest to bar, pause at top",              diff:"b" },
+      { n:"Reverse plank",       s:"2×30s",   d:"Hips up, shoulders retracted",            diff:"b" },
+      { n:"Hollow body hang",    s:"3×15s",   d:"Arms overhead on bar, body hollow",       diff:"i" },
+      { n:"Pull-ups",            s:"4×5",     d:"Dead hang start every rep",               diff:"a" },
+      { n:"Archer pull-ups",     s:"3×4 each",d:"One arm extended, pull to bent side",    diff:"a" },
+      { n:"Skin the cats",       s:"3×4",     d:"Controlled full rotation on rings/bar",   diff:"a" },
+      { n:"Front lever tuck",    s:"3×8s",    d:"Scaps down, body parallel, tuck knees",  diff:"a" },
+    ],
+    skill:"Skin the cat · German hang · Front Lever Tuck",
+    prog:[["Front lever","Tuck → Advanced tuck → One leg → Full"],["Pull-up","Standard → Archer → Muscle-up"]],
+    goal:"Pull-ups 10+ · Skin the cat full rotation"
+  }
+};
+
+function getTodayKey() {
+  return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date().getDay()];
+}
+function nearestWorkout(day) {
+  const idx = DAYS.indexOf(day);
+  for (let i = 0; i < 7; i++) {
+    const d = DAYS[(idx + i) % 7];
+    if (plan[d].type !== "rest") return d;
+  }
+  return "Tue";
+}
+
+const todayKey = getTodayKey();
+let activeWeek = 0;
+let activeDay = plan[todayKey]?.type !== "rest" ? todayKey : nearestWorkout(todayKey);
+
+function renderWeekPills() {
+  document.getElementById("weekPills").innerHTML = weeks.map((w,i) =>
+    `<button class="week-pill ${i===activeWeek?'active':''}" onclick="setWeek(${i})">${w.label}</button>`
+  ).join("");
+  document.getElementById("weekNoteText").textContent = weeks[activeWeek].note;
+}
+
+function renderSidebar() {
+  document.getElementById("weekNoteText").textContent = weeks[activeWeek].note;
+  document.getElementById("dayList").innerHTML = DAYS.map(d => {
+    const p = plan[d];
+    const col = TYPE_COL[p.type];
+    const isToday = d === todayKey;
+    const typeText = p.type === "rest" ? "Rest" : p.type.charAt(0).toUpperCase() + p.type.slice(1);
+    return `<div class="day-item ${d===activeDay?'active':''}" onclick="setDay('${d}')">
+      <div class="day-dot" style="background:${col}"></div>
+      <span class="day-label">${d}</span>
+      <span class="day-type-label">${typeText}</span>
+      ${isToday ? '<span class="today-badge">NOW</span>' : ''}
+    </div>`;
+  }).join("");
+}
+
+function renderMain() {
+  const d = plan[activeDay];
+  const el = document.getElementById("mainContent");
+  el.className = "main animate";
+  void el.offsetWidth;
+
+  if (d.type === "rest") {
+    el.innerHTML = `
+      <div class="rest-wrap">
+        <div class="rest-glyph">🌙</div>
+        <div class="rest-title">Rest Day</div>
+        <p class="rest-desc">Muscles grow during recovery. Use this day deliberately.</p>
+        <div class="rest-tips">
+          <div class="rest-tip">😴 Sleep 7–9 hours</div>
+          <div class="rest-tip">🥩 Hit your protein</div>
+          <div class="rest-tip">🚶 Light walk only</div>
+          <div class="rest-tip">💧 Stay hydrated</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const col = TYPE_COL[d.type];
+  const sorted = [...d.exercises].sort((a,b) => DIFF_ORDER[a.diff] - DIFF_ORDER[b.diff]);
+
+  const exRows = sorted.map((ex,i) => {
+    const m = DIFF_META[ex.diff];
+    return `<tr class="ex-row">
+      <td class="ex-num">${String(i+1).padStart(2,'0')}</td>
+      <td><div class="ex-name">${ex.n}</div></td>
+      <td><span class="ex-sets">${ex.s}</span></td>
+      <td class="ex-detail">${ex.d}</td>
+      <td style="text-align:right"><span class="tag ${m.cls}">${m.label}</span></td>
+    </tr>`;
+  }).join("");
+
+  const progRows = d.prog.map(([key,path]) =>
+    `<div class="prog-row"><span class="prog-key">${key}:</span><span>${path}</span></div>`
+  ).join("");
+
+  el.innerHTML = `
+    <div class="day-header">
+      <div class="day-title">${activeDay === todayKey ? "Today" : activeDay}</div>
+      <div class="type-chip" style="color:${col};border-color:${col};background:${col}18">${TYPE_LABEL[d.type]}</div>
+    </div>
+
+    <div class="goal-banner" style="color:${col}">
+      <div class="goal-icon">🎯</div>
+      <div>
+        <div class="goal-lbl">Session Goal</div>
+        <div class="goal-val">${d.goal}</div>
+      </div>
+    </div>
+
+    <div class="sec-label">Warm-up<span class="sec-sub">~10 min · no rest</span></div>
+    <div class="chips">${d.warmup.map(w=>`<span class="chip">${w}</span>`).join("")}</div>
+
+    <div class="sec-label">Main Workout<span class="sec-sub">90s rest · easiest → hardest</span></div>
+    <div class="ex-section">
+      <table class="ex-table">
+        <thead><tr>
+          <th></th><th>Exercise</th><th>Sets × Reps</th><th>Note</th><th style="text-align:right">Level</th>
+        </tr></thead>
+        <tbody>${exRows}</tbody>
+      </table>
+    </div>
+
+    <div class="sec-label">Skill &amp; Progression</div>
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-title">⚡ Skill Work</div>
+        <div class="skill-name">${d.skill}</div>
+        <div class="skill-note">3 quality attempts — form over quantity</div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">📈 Progression Path</div>
+        ${progRows}
+      </div>
+    </div>
+
+    <div class="sec-label">Cool-down<span class="sec-sub">~8 min</span></div>
+    <div class="chips">${d.cooldown.map(w=>`<span class="chip">${w}</span>`).join("")}</div>
+  `;
+}
+
+function setWeek(i) { activeWeek=i; renderWeekPills(); renderSidebar(); }
+function setDay(d) { activeDay=d; renderSidebar(); renderMain(); }
+
+renderWeekPills(); renderSidebar(); renderMain();
+</script>
+</body>
+</html>
